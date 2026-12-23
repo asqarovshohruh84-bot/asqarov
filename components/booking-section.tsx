@@ -1,0 +1,282 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import { Copy, Minus, Phone, Plus, Trash2 } from 'lucide-react'
+import { menu } from '@/lib/menu-data'
+import { findTable, floors } from '@/lib/floor-data'
+import { formatPrice, useBooking } from './booking-context'
+
+const allItems = new Map(menu.flatMap((c) => c.items.map((i) => [i.id, i] as const)))
+const times = Array.from({ length: 27 }, (_, i) => {
+  const minutes = 10 * 60 + i * 30
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+})
+const inputClass =
+  'h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none'
+
+export function BookingSection() {
+  const { tableId, setTableId, dishes, changeQty, clearDishes } = useBooking()
+  const [date, setDate] = useState('')
+  const [time, setTime] = useState('19:00')
+  const [guests, setGuests] = useState(2)
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [note, setNote] = useState('')
+  const [request, setRequest] = useState('')
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  const selected = useMemo(
+    () =>
+      Object.entries(dishes)
+        .map(([id, qty]) => ({ item: allItems.get(id), qty }))
+        .filter((d): d is { item: NonNullable<typeof d.item>; qty: number } => Boolean(d.item)),
+    [dishes],
+  )
+  const total = selected.reduce((sum, d) => sum + d.item.price * d.qty, 0)
+  const tableInfo = tableId ? findTable(tableId) : null
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!name.trim() || phone.replace(/\D/g, '').length < 9 || !date) {
+      setError('Ism, telefon va sanani kiriting.')
+      setRequest('')
+      return
+    }
+    setError('')
+    const lines = [
+      'Di Largo — joy band qilish so‘rovi',
+      `Ism: ${name.trim()}`,
+      `Telefon: ${phone.trim()}`,
+      `Sana: ${date}, ${time}`,
+      `Mehmonlar: ${guests} kishi`,
+      `Stol: ${
+        tableInfo
+          ? `№${tableInfo.table.id} (${tableInfo.floor.name}${tableInfo.table.seats ? `, ${tableInfo.table.seats} kishilik` : ''})`
+          : 'restoran tanlovi bo‘yicha'
+      }`,
+    ]
+    if (selected.length) {
+      lines.push('Oldindan tanlangan taomlar:')
+      selected.forEach((d) => lines.push(`  • ${d.item.name} × ${d.qty} — ${formatPrice(d.item.price * d.qty)} so‘m`))
+      lines.push(`Taxminiy jami: ${formatPrice(total)} so‘m`)
+    }
+    if (note.trim()) lines.push(`Izoh: ${note.trim()}`)
+    setRequest(lines.join('\n'))
+    setCopied(false)
+  }
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(request)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  return (
+    <section id="bron" className="scroll-mt-16 border-y border-border bg-card/40 py-20 md:py-28">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 md:px-8 lg:grid-cols-[1fr_1.1fr]">
+        <div className="flex flex-col gap-6">
+          <p className="text-xs uppercase tracking-[0.35em] text-primary">Yaxshi kunlar shu yerdan boshlanadi</p>
+          <h2 className="text-balance font-serif text-4xl font-medium leading-tight text-foreground md:text-6xl">
+            Dasturxonimizda <em className="text-primary">joyingiz bor.</em>
+          </h2>
+          <p className="text-pretty leading-relaxed text-muted-foreground">
+            Stolni zal sxemasidan tanlang, ismingizni yozing va so‘rovni tayyorlang. Keyin uni nusxalab yuboring yoki
+            to‘g‘ridan-to‘g‘ri qo‘ng‘iroq qiling.
+          </p>
+
+          <div className="flex flex-col gap-4 rounded-2xl border border-border bg-background p-5">
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-sm font-semibold text-foreground">Tanlangan taomlar</p>
+              {selected.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearDishes}
+                  className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  <Trash2 className="size-3.5" aria-hidden="true" /> Tozalash
+                </button>
+              )}
+            </div>
+            {selected.length === 0 ? (
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Hali taom tanlanmagan.{' '}
+                <a href="#menyu" className="text-primary underline-offset-4 hover:underline">
+                  Menyudan tanlang
+                </a>
+                .
+              </p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-border">
+                {selected.map(({ item, qty }) => (
+                  <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <div className="flex flex-col">
+                      <span className="text-sm text-foreground">{item.name}</span>
+                      <span className="text-xs text-muted-foreground">{formatPrice(item.price * qty)} so‘m</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => changeQty(item.id, -1)}
+                        aria-label={`${item.name} sonini kamaytirish`}
+                        className="flex size-8 items-center justify-center rounded-full border border-border text-foreground hover:border-primary"
+                      >
+                        <Minus className="size-3.5" />
+                      </button>
+                      <span className="w-6 text-center text-sm text-foreground" aria-live="polite">
+                        {qty}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => changeQty(item.id, 1)}
+                        aria-label={`${item.name} sonini oshirish`}
+                        className="flex size-8 items-center justify-center rounded-full border border-border text-foreground hover:border-primary"
+                      >
+                        <Plus className="size-3.5" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {selected.length > 0 && (
+              <p className="flex justify-between border-t border-border pt-3 text-sm">
+                <span className="text-muted-foreground">Taxminiy jami</span>
+                <strong className="text-primary">{formatPrice(total)} so‘m</strong>
+              </p>
+            )}
+          </div>
+        </div>
+
+        <form onSubmit={submit} className="flex flex-col gap-5 rounded-2xl border border-border bg-background p-6 md:p-8" noValidate>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+            <label className="flex flex-col gap-2 text-sm text-muted-foreground">
+              Sana
+              <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
+            </label>
+            <label className="flex flex-col gap-2 text-sm text-muted-foreground">
+              Vaqt
+              <select value={time} onChange={(e) => setTime(e.target.value)} className={inputClass}>
+                {times.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-2 text-sm text-muted-foreground">
+              Mehmonlar
+              <select value={guests} onChange={(e) => setGuests(Number(e.target.value))} className={inputClass}>
+                {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n}>
+                    {n} kishi
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <label className="flex flex-col gap-2 text-sm text-muted-foreground">
+            Stol
+            <select
+              value={tableId ?? ''}
+              onChange={(e) => setTableId(e.target.value ? Number(e.target.value) : null)}
+              className={inputClass}
+            >
+              <option value="">Restoran tanlovi bo‘yicha</option>
+              {floors.map((f) => (
+                <optgroup key={f.id} label={f.name}>
+                  {f.tables
+                    .slice()
+                    .sort((a, b) => a.id - b.id)
+                    .map((t) => (
+                      <option key={t.id} value={t.id}>
+                        №{t.id} — {t.seats ? `${t.seats} kishilik` : 'o‘rin aniqlanmagan'}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <label className="flex flex-col gap-2 text-sm text-muted-foreground">
+              Ismingiz
+              <input
+                required
+                maxLength={60}
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ismingiz"
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col gap-2 text-sm text-muted-foreground">
+              Telefon raqamingiz
+              <input
+                required
+                type="tel"
+                maxLength={20}
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+998 __ ___ __ __"
+                className={inputClass}
+              />
+            </label>
+          </div>
+
+          <label className="flex flex-col gap-2 text-sm text-muted-foreground">
+            Izoh (ixtiyoriy)
+            <textarea
+              maxLength={300}
+              rows={3}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Masalan: tug‘ilgan kun, bolalar uchun stul..."
+              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            />
+          </label>
+
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="h-12 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            So‘rovni tayyorlash
+          </button>
+
+          {request && (
+            <div className="flex flex-col gap-4 rounded-xl border border-primary/50 bg-card p-5" aria-live="polite">
+              <p className="font-serif text-2xl text-foreground">So‘rov tayyor.</p>
+              <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-muted-foreground">{request}</pre>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={copy}
+                  className="flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:border-primary"
+                >
+                  <Copy className="size-4" aria-hidden="true" />
+                  {copied ? 'Nusxa olindi' : 'Nusxa olish'}
+                </button>
+                <a
+                  href="tel:+998945571170"
+                  className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+                >
+                  <Phone className="size-4" aria-hidden="true" /> Qo‘ng‘iroq qilish
+                </a>
+              </div>
+            </div>
+          )}
+        </form>
+      </div>
+    </section>
+  )
+}
