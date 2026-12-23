@@ -5,6 +5,7 @@ const footerDishes = [
   { src: '/menu/gosht-assorti-4-kishilik.jpg', alt: 'Go‘sht assorti' },
   { src: '/menu/qoy-goshti-shashlik-140-g.jpg', alt: 'Qo‘y go‘shti shashlik' },
   { src: '/menu/olot-somsa.jpg', alt: 'Olot somsasi' },
+  { src: '/menu/beshbarmoq.jpg', alt: 'Beshbarmoq' },
 ]
 
 export function Reviews() {
@@ -58,7 +59,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-card/40">
       <div className="relative isolate overflow-hidden border-b border-border">
-        <div className="absolute inset-0 grid grid-cols-3">
+        <div className="absolute inset-0 grid grid-cols-2 md:grid-cols-4">
           {footerDishes.map((dish) => (
             <div key={dish.src} className="relative">
               <Image src={dish.src} alt="" fill sizes="33vw" className="object-cover" />
