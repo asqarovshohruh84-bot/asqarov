@@ -3,14 +3,16 @@
 import Image from 'next/image'
 import { Clock, MapPin, Star, UtensilsCrossed, Users } from 'lucide-react'
 import { useI18n } from './i18n'
+import { useBooking } from './booking-context'
 
 export function Hero() {
   const { t } = useI18n()
+  const { siteConfig } = useBooking()
   const highlights = [
     { icon: Users, title: t('hero.familyTitle'), text: t('hero.familyText') },
     { icon: UtensilsCrossed, title: t('hero.foodTitle'), text: t('hero.foodText') },
-    { icon: Clock, title: t('hero.hoursTitle'), text: t('hero.hoursText') },
-    { icon: MapPin, title: t('hero.locationTitle'), text: t('hero.locationText') },
+    { icon: Clock, title: t('hero.hoursTitle'), text: siteConfig.hours },
+    { icon: MapPin, title: t('hero.locationTitle'), text: siteConfig.address },
   ]
 
   return (

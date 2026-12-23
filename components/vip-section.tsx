@@ -3,9 +3,12 @@
 import Image from 'next/image'
 import { BriefcaseBusiness, Heart, UsersRound } from 'lucide-react'
 import { useI18n } from './i18n'
+import { useBooking } from './booking-context'
 
 export function VipSection() {
   const { t } = useI18n()
+  const { siteConfig } = useBooking()
+  const telHref = `tel:${siteConfig.phone.replace(/[^\d+]/g, '')}`
 
   const occasions = [
     {
@@ -60,7 +63,7 @@ export function VipSection() {
                 <h3 className="font-serif text-2xl text-foreground">{title}</h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
                 <a
-                  href="tel:+998945571170"
+                  href={telHref}
                   className="mt-1 text-sm font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   {t('vip.contact')}

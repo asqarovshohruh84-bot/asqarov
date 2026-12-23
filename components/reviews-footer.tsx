@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { MapPin, Phone, Star } from 'lucide-react'
 import { useI18n } from './i18n'
+import { useBooking } from './booking-context'
 
 const footerDishes = [
   { src: '/menu/gosht-assorti-4-kishilik.jpg', alt: 'Go‘sht assorti' },
@@ -62,6 +63,8 @@ export function Reviews() {
 
 export function SiteFooter() {
   const { t } = useI18n()
+  const { siteConfig } = useBooking()
+  const telHref = `tel:${siteConfig.phone.replace(/[^\d+]/g, '')}`
 
   return (
     <footer className="border-t border-border bg-card/40">
@@ -82,8 +85,8 @@ export function SiteFooter() {
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <a href="tel:+998945571170" className="flex items-center gap-2 text-foreground">
-              <Phone className="size-4 text-primary" aria-hidden="true" /> +998 94 557 11 70
+            <a href={telHref} className="flex items-center gap-2 text-foreground">
+              <Phone className="size-4 text-primary" aria-hidden="true" /> {siteConfig.phone}
             </a>
             <a href="#bron" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">
               {t('footer.book')}
@@ -96,7 +99,7 @@ export function SiteFooter() {
           <div className="flex flex-col gap-2">
             <h3 className="font-semibold text-foreground">{t('footer.address')}</h3>
             <p className="flex items-center gap-2 text-muted-foreground">
-              <MapPin className="size-4 text-primary" aria-hidden="true" /> {t('footer.location')}
+              <MapPin className="size-4 text-primary" aria-hidden="true" /> {siteConfig.address}
             </p>
             <a
               href="https://yandex.com/maps/org/di_largo/235037739968/"
@@ -106,7 +109,7 @@ export function SiteFooter() {
             >
               {t('footer.map')}
             </a>
-            <p className="text-muted-foreground">{t('footer.hours')}</p>
+            <p className="text-muted-foreground">{siteConfig.hours}</p>
           </div>
           <div className="flex flex-col gap-2">
             <h3 className="font-semibold text-foreground">{t('footer.social')}</h3>

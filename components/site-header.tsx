@@ -3,10 +3,13 @@
 import { useState } from 'react'
 import { Menu, Phone, X } from 'lucide-react'
 import { useI18n } from './i18n'
+import { useBooking } from './booking-context'
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
   const { locale, setLocale, t } = useI18n()
+  const { siteConfig } = useBooking()
+  const telHref = `tel:${siteConfig.phone.replace(/[^\d+]/g, '')}`
   const links = [
     { href: '#menyu', label: t('header.menu') },
     { href: '#zal', label: t('header.floor') },
@@ -49,9 +52,9 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-5 md:flex">
           {languageSelect}
-          <a href="tel:+998945571170" className="flex items-center gap-2 text-sm text-foreground">
+          <a href={telHref} className="flex items-center gap-2 text-sm text-foreground">
             <Phone className="size-4 text-primary" aria-hidden="true" />
-            +998 94 557 11 70
+            {siteConfig.phone}
           </a>
           <a
             href="#bron"
@@ -86,9 +89,9 @@ export function SiteHeader() {
           </ul>
           <div className="flex flex-col gap-3 pt-3">
             {languageSelect}
-            <a href="tel:+998945571170" className="flex items-center gap-2 text-sm text-muted-foreground">
+            <a href={telHref} className="flex items-center gap-2 text-sm text-muted-foreground">
               <Phone className="size-4 text-primary" aria-hidden="true" />
-              +998 94 557 11 70
+              {siteConfig.phone}
             </a>
             <a
               href="#bron"

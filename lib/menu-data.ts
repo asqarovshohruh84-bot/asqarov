@@ -1,4 +1,4 @@
-export type MenuItem = { id: string; name: string; price: number; image: string; isNew?: boolean }
+export type MenuItem = { id: string; name: string; ruName?: string; enName?: string; price: number; image: string; isNew?: boolean }
 export type MenuCategory = { id: string; name: string; ru: string; image: string; items: MenuItem[] }
 
 export const menu: MenuCategory[] = [

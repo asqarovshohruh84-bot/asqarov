@@ -4,6 +4,66 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
 export type Locale = 'uz' | 'ru' | 'en'
 
+const uzToRuWords: Record<string, string> = {
+  'issiq': 'горячий', 'ichimlik': 'напиток', 'ichimliklar': 'напитки', 'choy': 'чай', 'choyi': 'чай',
+  'qahva': 'кофе', 'kokteyl': 'коктейль', 'kokteyllar': 'коктейли', 'salat': 'салат', 'salatlar': 'салаты',
+  'yangi': 'новый', 'shashlik': 'шашлык', 'shashliklar': 'шашлыки', 'pirojniy': 'пирожное', 'pirojniylar': 'пирожные',
+  'vafli': 'вафля', 'vaflilar': 'вафли', 'taom': 'блюдо', 'taomlar': 'блюда', 'asosiy': 'основной',
+  'sovuq': 'холодный', 'gazak': 'закуска', 'gazaklar': 'закуски', 'sho‘rva': 'суп', 'sho‘rvalar': 'супы',
+  'gosht': 'мясо', 'tovuq': 'курица', 'tovuqli': 'куриный', 'mol': 'говядина', 'qo‘y': 'баранина',
+  'steyk': 'стейк', 'steyklar': 'стейки', 'pitsa': 'пицца', 'pide': 'пиде', 'pishloq': 'сыр',
+  'sabzavot': 'овощ', 'sabzavotli': 'овощной', 'kartoshka': 'картофель', 'kartoshkali': 'картофельный',
+  'qulupnay': 'клубника', 'banan': 'банан', 'shokolad': 'шоколад', 'mango': 'манго', 'olma': 'яблоко',
+  'apelsin': 'апельсин', 'limon': 'лимон', 'meva': 'фрукты', 'mevali': 'фруктовый', 'sut': 'молоко',
+  'sutli': 'молочный', 'qulupnayli': 'клубничный', 'bananli': 'банановый', 'shokoladli': 'шоколадный',
+  'kapuchino': 'капучино', 'latte': 'латте', 'espresso': 'эспрессо', 'amerikano': 'американо',
+  'fresh': 'фреш', 'milksheyk': 'милкшейк', 'sok': 'сок', 'miks': 'микс',
+  'beshbarmoq': 'бешбармак', 'mastava': 'мастава', 'osh': 'плов', 'somsa': 'самса', 'lagman': 'лагман',
+  'chuchvara': 'чучвара', 'dolma': 'долма', 'pasta': 'паста', 'ramen': 'рамен', 'tort': 'торт',
+  'muzqaymoq': 'мороженое', 'desert': 'десерт', 'desertlar': 'десерты', 'assorti': 'ассорти',
+  'olot': 'олотская', 'uycha': 'по-домашнему', 'bolalarga': 'детский',
+}
+
+const uzToEnWords: Record<string, string> = {
+  'issiq': 'hot', 'ichimlik': 'drink', 'ichimliklar': 'drinks', 'choy': 'tea', 'choyi': 'tea',
+  'qahva': 'coffee', 'kokteyl': 'cocktail', 'kokteyllar': 'cocktails', 'salat': 'salad', 'salatlar': 'salads',
+  'yangi': 'fresh', 'shashlik': 'kebab', 'shashliklar': 'kebabs', 'pirojniy': 'cake', 'pirojniylar': 'cakes',
+  'vafli': 'waffle', 'vaflilar': 'waffles', 'taom': 'dish', 'taomlar': 'dishes', 'asosiy': 'main',
+  'sovuq': 'cold', 'gazak': 'appetizer', 'gazaklar': 'appetizers', 'sho‘rva': 'soup', 'sho‘rvalar': 'soups',
+  'gosht': 'meat', 'tovuq': 'chicken', 'tovuqli': 'chicken', 'mol': 'beef', 'qo‘y': 'lamb',
+  'steyk': 'steak', 'steyklar': 'steaks', 'pitsa': 'pizza', 'pide': 'pide', 'pishloq': 'cheese',
+  'sabzavot': 'vegetable', 'sabzavotli': 'vegetable', 'kartoshka': 'potato', 'kartoshkali': 'potato',
+  'qulupnay': 'strawberry', 'banan': 'banana', 'shokolad': 'chocolate', 'mango': 'mango', 'olma': 'apple',
+  'apelsin': 'orange', 'limon': 'lemon', 'meva': 'fruit', 'mevali': 'fruit', 'sut': 'milk',
+  'sutli': 'milk', 'qulupnayli': 'strawberry', 'bananli': 'banana', 'shokoladli': 'chocolate',
+  'kapuchino': 'cappuccino', 'latte': 'latte', 'espresso': 'espresso', 'amerikano': 'americano',
+  'fresh': 'fresh juice', 'milksheyk': 'milkshake', 'sok': 'juice', 'miks': 'mix',
+  'beshbarmoq': 'beshbarmoq', 'mastava': 'mastava', 'osh': 'pilaf', 'somsa': 'samsa', 'lagman': 'lagman',
+  'chuchvara': 'chuchvara', 'dolma': 'dolma', 'pasta': 'pasta', 'ramen': 'ramen', 'tort': 'cake',
+  'muzqaymoq': 'ice cream', 'desert': 'dessert', 'desertlar': 'desserts', 'assorti': 'assorted',
+  'olot': 'Olot', 'uycha': 'homestyle', 'bolalarga': 'kids',
+}
+
+function translateDishWords(name: string, words: Record<string, string>) {
+  let translated = name
+  const entries = Object.entries(words).sort(([a], [b]) => b.length - a.length)
+  for (const [uz, translatedWord] of entries) {
+    translated = translated.replace(new RegExp(`(^|[^\\p{L}\\p{N}_])${uz.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}_])`, 'giu'), (_match, before, after) => `${before}${translatedWord}${after}`)
+  }
+  return translated
+}
+
+export function localizeDishName(
+  uzName: string,
+  ruName: string | undefined,
+  enName: string | undefined,
+  locale: Locale,
+) {
+  if (locale === 'uz') return uzName
+  if (locale === 'ru') return ruName?.trim() ? ruName : translateDishWords(uzName, uzToRuWords)
+  return enName?.trim() ? enName : translateDishWords(uzName, uzToEnWords)
+}
+
 const translations: Record<Locale, Record<string, string>> = {
   uz: {
     'site.title': 'Di Largo — Qo‘qondagi oilaviy restoran',

@@ -2,12 +2,10 @@
 
 import { useMemo, useState } from 'react'
 import { Copy, Minus, Phone, Plus, Trash2 } from 'lucide-react'
-import { menu } from '@/lib/menu-data'
 import { findTable, floors } from '@/lib/floor-data'
 import { calculateServiceFee, formatPrice, useBooking } from './booking-context'
-import { useI18n } from './i18n'
+import { localizeDishName, useI18n } from './i18n'
 
-const allItems = new Map(menu.flatMap((c) => c.items.map((i) => [i.id, i] as const)))
 const times = Array.from({ length: 27 }, (_, i) => {
   const minutes = 10 * 60 + i * 30
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
@@ -16,7 +14,8 @@ const inputClass =
   'h-12 w-full rounded-xl border border-border bg-background px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none'
 
 export function BookingSection() {
-  const { tableId, setTableId, dishes, changeQty, clearDishes } = useBooking()
+  const { tableId, setTableId, dishes, changeQty, clearDishes, menu, siteConfig } = useBooking()
+  const telHref = `tel:${siteConfig.phone.replace(/[^\d+]/g, '')}`
   const { locale, t } = useI18n()
   const [date, setDate] = useState('')
   const [time, setTime] = useState('19:00')
@@ -29,11 +28,13 @@ export function BookingSection() {
   const [copied, setCopied] = useState(false)
 
   const selected = useMemo(
-    () =>
-      Object.entries(dishes)
+    () => {
+      const allItems = new Map(menu.flatMap((category) => category.items.map((item) => [item.id, item] as const)))
+      return Object.entries(dishes)
         .map(([id, qty]) => ({ item: allItems.get(id), qty }))
-        .filter((d): d is { item: NonNullable<typeof d.item>; qty: number } => Boolean(d.item)),
-    [dishes],
+        .filter((d): d is { item: NonNullable<typeof d.item>; qty: number } => Boolean(d.item))
+    },
+    [dishes, menu],
   )
   const total = selected.reduce((sum, d) => sum + d.item.price * d.qty, 0)
   const { subtotal, serviceFee, grandTotal } = calculateServiceFee(total)
@@ -62,7 +63,7 @@ export function BookingSection() {
     if (selected.length) {
       lines.push(`${t('booking.requestDishes')}:`)
       selected.forEach((d) =>
-        lines.push(`  • ${d.item.name} × ${d.qty} — ${formatPrice(d.item.price * d.qty)} ${t('booking.currency')}`),
+        lines.push(`  • ${localizeDishName(d.item.name, d.item.ruName, d.item.enName, locale)} × ${d.qty} — ${formatPrice(d.item.price * d.qty)} ${t('booking.currency')}`),
       )
       lines.push(`${t('booking.requestSubtotal')}: ${formatPrice(subtotal)} ${t('booking.currency')}`)
       lines.push(`${t('booking.requestServiceFee')}: ${formatPrice(serviceFee)} ${t('booking.currency')}`)
@@ -120,14 +121,16 @@ export function BookingSection() {
                 {selected.map(({ item, qty }) => (
                   <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
                     <div className="flex flex-col">
-                      <span className="text-sm text-foreground">{item.name}</span>
+                      <span className="text-sm text-foreground">
+                        {localizeDishName(item.name, item.ruName, item.enName, locale)}
+                      </span>
                       <span className="text-xs text-muted-foreground">{formatPrice(item.price * qty)} {t('booking.currency')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => changeQty(item.id, -1)}
-                        aria-label={`${item.name} — ${locale === 'en' ? 'decrease quantity' : locale === 'ru' ? 'уменьшить количество' : 'sonini kamaytirish'}`}
+                        aria-label={`${localizeDishName(item.name, item.ruName, item.enName, locale)} — ${locale === 'en' ? 'decrease quantity' : locale === 'ru' ? 'уменьшить количество' : 'sonini kamaytirish'}`}
                         className="flex size-8 items-center justify-center rounded-full border border-border text-foreground hover:border-primary"
                       >
                         <Minus className="size-3.5" />
@@ -138,7 +141,7 @@ export function BookingSection() {
                       <button
                         type="button"
                         onClick={() => changeQty(item.id, 1)}
-                        aria-label={`${item.name} — ${locale === 'en' ? 'increase quantity' : locale === 'ru' ? 'увеличить количество' : 'sonini oshirish'}`}
+                        aria-label={`${localizeDishName(item.name, item.ruName, item.enName, locale)} — ${locale === 'en' ? 'increase quantity' : locale === 'ru' ? 'увеличить количество' : 'sonini oshirish'}`}
                         className="flex size-8 items-center justify-center rounded-full border border-border text-foreground hover:border-primary"
                       >
                         <Plus className="size-3.5" />
@@ -283,7 +286,7 @@ export function BookingSection() {
                   {copied ? t('booking.copied') : t('booking.copy')}
                 </button>
                 <a
-                  href="tel:+998945571170"
+                  href={telHref}
                   className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
                 >
                   <Phone className="size-4" aria-hidden="true" /> {t('booking.call')}

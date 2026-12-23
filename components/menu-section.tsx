@@ -3,9 +3,8 @@
 import Image from 'next/image'
 import { useMemo, useState } from 'react'
 import { Check, Plus, Search, X } from 'lucide-react'
-import { menu } from '@/lib/menu-data'
 import { calculateServiceFee, formatPrice, useBooking } from './booking-context'
-import { useI18n } from './i18n'
+import { localizeDishName, useI18n } from './i18n'
 
 const englishCategories: Record<string, string> = {
   'issiq-ichimliklar': 'Hot drinks',
@@ -29,9 +28,9 @@ const englishCategories: Record<string, string> = {
 
 export function MenuSection() {
   const { locale, t } = useI18n()
-  const [activeId, setActiveId] = useState(menu[0].id)
+  const { dishes, toggleDish, menu } = useBooking()
+  const [activeId, setActiveId] = useState(menu[0]?.id ?? '')
   const [query, setQuery] = useState('')
-  const { dishes, toggleDish } = useBooking()
 
   const selectedCount = Object.values(dishes).reduce((a, b) => a + b, 0)
   const selectedSubtotal = menu
@@ -48,6 +47,7 @@ export function MenuSection() {
           items: c.items.filter(
             (i) =>
               i.name.toLowerCase().includes(trimmed) ||
+              localizeDishName(i.name, i.ruName, i.enName, locale).toLowerCase().includes(trimmed) ||
               (locale === 'ru' && c.ru.toLowerCase().includes(trimmed)) ||
               (locale === 'en' && englishCategories[c.id]?.toLowerCase().includes(trimmed)),
           ),
@@ -174,7 +174,7 @@ export function MenuSection() {
                       <div className="relative aspect-[5/2] overflow-hidden">
                         <Image
                           src={item.image || '/placeholder.svg'}
-                          alt={item.name}
+                          alt={localizeDishName(item.name, item.ruName, item.enName, locale)}
                           fill
                           sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
                           className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
@@ -187,7 +187,9 @@ export function MenuSection() {
                       </div>
                       <div className="flex flex-1 items-center justify-between gap-4 p-4">
                         <div className="flex flex-col gap-1">
-                          <p className="font-medium leading-snug text-foreground">{item.name}</p>
+                          <p className="font-medium leading-snug text-foreground">
+                            {localizeDishName(item.name, item.ruName, item.enName, locale)}
+                          </p>
                           <p className="text-sm text-primary">{formatPrice(item.price)} {t('menu.currency')}</p>
                         </div>
                         <button

@@ -1,6 +1,26 @@
 'use client'
 
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { menu as baseMenu, type MenuCategory } from '@/lib/menu-data'
+
+export type MenuOverride = {
+  name?: string
+  ruName?: string
+  enName?: string
+  price?: number
+}
+
+export type SiteConfig = {
+  phone: string
+  address: string
+  hours: string
+}
+
+const defaultSiteConfig: SiteConfig = {
+  phone: '+998 94 557 11 70',
+  address: 'Qo‘qon shahri, Zilol mahalla',
+  hours: 'Har kuni 10:00 dan 00:00 gacha',
+}
 
 type BookingState = {
   tableId: number | null
@@ -9,6 +29,8 @@ type BookingState = {
   toggleDish: (id: string) => void
   changeQty: (id: string, delta: number) => void
   clearDishes: () => void
+  menu: MenuCategory[]
+  siteConfig: SiteConfig
 }
 
 const BookingContext = createContext<BookingState | null>(null)
@@ -16,6 +38,45 @@ const BookingContext = createContext<BookingState | null>(null)
 export function BookingProvider({ children }: { children: React.ReactNode }) {
   const [tableId, setTableId] = useState<number | null>(null)
   const [dishes, setDishes] = useState<Record<string, number>>({})
+  const [menu, setMenu] = useState<MenuCategory[]>(baseMenu)
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(defaultSiteConfig)
+
+  useEffect(() => {
+    const refresh = () => {
+      const menuOverrides = JSON.parse(
+        window.localStorage.getItem('di-largo-menu-overrides') ?? '{}',
+      ) as Record<string, MenuOverride>
+      setMenu(
+        baseMenu.map((category) => ({
+          ...category,
+          items: category.items.map((item) => {
+            const override = menuOverrides[item.id]
+            return override
+              ? {
+                  ...item,
+                  name: override.name ?? item.name,
+                  ruName: override.ruName,
+                  enName: override.enName,
+                  price: override.price ?? item.price,
+                }
+              : item
+          }),
+        })),
+      )
+
+      const storedConfig = JSON.parse(
+        window.localStorage.getItem('di-largo-site-config') ?? '{}',
+      ) as Partial<SiteConfig>
+      setSiteConfig({ ...defaultSiteConfig, ...storedConfig })
+    }
+    refresh()
+    window.addEventListener('di-largo-data-updated', refresh)
+    window.addEventListener('storage', refresh)
+    return () => {
+      window.removeEventListener('di-largo-data-updated', refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [])
 
   const toggleDish = useCallback((id: string) => {
     setDishes((prev) => {
@@ -39,8 +100,8 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   const clearDishes = useCallback(() => setDishes({}), [])
 
   const value = useMemo(
-    () => ({ tableId, setTableId, dishes, toggleDish, changeQty, clearDishes }),
-    [tableId, dishes, toggleDish, changeQty, clearDishes],
+    () => ({ tableId, setTableId, dishes, toggleDish, changeQty, clearDishes, menu, siteConfig }),
+    [tableId, dishes, toggleDish, changeQty, clearDishes, menu, siteConfig],
   )
 
   return <BookingContext.Provider value={value}>{children}</BookingContext.Provider>
