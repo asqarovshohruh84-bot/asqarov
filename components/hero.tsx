@@ -1,10 +1,16 @@
 import Image from 'next/image'
 import { Clock, MapPin, Star, UtensilsCrossed, Users } from 'lucide-react'
 
+const heroDishes = [
+  { src: '/menu/gosht-assorti-4-kishilik.jpg', alt: 'Go‘sht assorti' },
+  { src: '/menu/qoy-goshti-shashlik-140-g.jpg', alt: 'Qo‘y go‘shti shashlik' },
+  { src: '/menu/olot-somsa.jpg', alt: 'Olot somsasi' },
+]
+
 const highlights = [
   { icon: Users, title: 'Oila uchun mukammal', text: 'Yaqinlaringiz bilan, xuddi uydagidek' },
   { icon: UtensilsCrossed, title: 'Milliy va zamonaviy taomlar', text: '17 bo‘lim, 149 xil taom va ichimlik' },
-  { icon: Clock, title: '24:00 gacha ochiq', text: 'Shoshilmasdan suhbatlashish uchun' },
+  { icon: Clock, title: 'Har kuni ochiq', text: '10:00 dan 00:00 gacha' },
   { icon: MapPin, title: 'Qo‘qon, Zilol mahalla', text: 'Shahringizdagi sevimli maskan' },
 ]
 
@@ -13,20 +19,27 @@ export function Hero() {
     <section id="top" className="relative overflow-hidden">
       <div className="absolute inset-0">
         <Image
-          src="/hero-dilargo.png"
-          alt="Di Largo restorani zali: shamlar va milliy taomlar bilan bezatilgan dasturxon"
+          src={heroDishes[0].src}
+          alt={heroDishes[0].alt}
           fill
           priority
           sizes="100vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-background/70" />
+        <div className="absolute inset-0 grid grid-cols-3">
+          {heroDishes.slice(1).map((dish) => (
+            <div key={dish.src} className="relative">
+              <Image src={dish.src} alt="" fill sizes="33vw" className="object-cover" />
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-0 bg-background/65" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background to-transparent" />
       </div>
 
       <div className="relative mx-auto flex min-h-[86vh] max-w-7xl flex-col justify-end gap-12 px-4 pb-12 pt-28 md:px-8 md:pb-16">
         <div className="flex max-w-3xl flex-col gap-6">
-          <p className="text-xs uppercase tracking-[0.35em] text-primary">Qo‘qonda, qalbingizga yaqin</p>
+          <p className="text-xs uppercase tracking-[0.35em] text-primary">Har kuni 10:00 — 00:00 · Qo‘qon</p>
           <h1 className="text-balance font-serif text-5xl font-medium leading-[1.05] text-foreground md:text-7xl">
             Yaxshi taom. Samimiy muhit. <em className="text-primary">Unutilmas lahzalar.</em>
           </h1>

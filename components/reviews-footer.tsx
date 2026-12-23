@@ -99,7 +99,7 @@ export function SiteFooter() {
             >
               Yandex xaritada
             </a>
-            <p className="text-muted-foreground">Kechasi 24:00 gacha ochiq</p>
+            <p className="text-muted-foreground">Har kuni 10:00 dan 00:00 gacha ochiq</p>
           </div>
           <div className="flex flex-col gap-2">
             <h3 className="font-semibold text-foreground">Tarmoqlarda</h3>
