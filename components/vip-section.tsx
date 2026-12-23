@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { CakeSlice, BriefcaseBusiness, Heart } from 'lucide-react'
+import { BriefcaseBusiness, Heart, UsersRound } from 'lucide-react'
 import { useI18n } from './i18n'
 
 export function VipSection() {
@@ -9,24 +9,24 @@ export function VipSection() {
 
   const occasions = [
     {
-      icon: CakeSlice,
+      icon: Heart,
       title: t('vip.birthdayTitle'),
       text: t('vip.birthdayText'),
-      image: '/menu/chudo-torti.jpg',
+      image: '/vip-marry-me.png',
       alt: t('vip.birthdayTitle'),
     },
     {
       icon: BriefcaseBusiness,
       title: t('vip.corporateTitle'),
       text: t('vip.corporateText'),
-      image: '/menu/gosht-assorti-4-kishilik.jpg',
+      image: '/vip-romantic.jpg',
       alt: t('vip.corporateTitle'),
     },
     {
-      icon: Heart,
+      icon: UsersRound,
       title: t('vip.romanticTitle'),
       text: t('vip.romanticText'),
-      image: '/menu/di-largo-salati.jpg',
+      image: '/vip-hall.jpg',
       alt: t('vip.romanticTitle'),
     },
   ]
@@ -59,6 +59,12 @@ export function VipSection() {
                 <Icon className="size-6 text-primary" aria-hidden="true" />
                 <h3 className="font-serif text-2xl text-foreground">{title}</h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
+                <a
+                  href="tel:+998945571170"
+                  className="mt-1 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  {t('vip.contact')}
+                </a>
               </div>
             </li>
           ))}
