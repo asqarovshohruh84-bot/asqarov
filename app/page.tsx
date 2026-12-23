@@ -7,6 +7,7 @@ import { MenuSection } from '@/components/menu-section'
 import { Reviews, SiteFooter } from '@/components/reviews-footer'
 import { SiteHeader } from '@/components/site-header'
 import { I18nProvider } from '@/components/i18n'
+import { VipSection } from '@/components/vip-section'
 
 export default function Page() {
   return (
@@ -17,6 +18,7 @@ export default function Page() {
           <Hero />
           <MenuSection />
           <FloorPlan />
+          <VipSection />
           <Amenities />
           <BookingSection />
           <Reviews />

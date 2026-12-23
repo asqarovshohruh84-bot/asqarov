@@ -10,6 +10,7 @@ export function SiteHeader() {
   const links = [
     { href: '#menyu', label: t('header.menu') },
     { href: '#zal', label: t('header.floor') },
+    { href: '#vip-zal', label: t('header.vip') },
     { href: '#qulaylik', label: t('header.amenities') },
     { href: '#fikr', label: t('header.reviews') },
   ]
