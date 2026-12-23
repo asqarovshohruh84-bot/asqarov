@@ -6,20 +6,23 @@ import { Hero } from '@/components/hero'
 import { MenuSection } from '@/components/menu-section'
 import { Reviews, SiteFooter } from '@/components/reviews-footer'
 import { SiteHeader } from '@/components/site-header'
+import { I18nProvider } from '@/components/i18n'
 
 export default function Page() {
   return (
-    <BookingProvider>
-      <SiteHeader />
-      <main>
-        <Hero />
-        <MenuSection />
-        <FloorPlan />
-        <Amenities />
-        <BookingSection />
-        <Reviews />
-      </main>
-      <SiteFooter />
-    </BookingProvider>
+    <I18nProvider>
+      <BookingProvider>
+        <SiteHeader />
+        <main>
+          <Hero />
+          <MenuSection />
+          <FloorPlan />
+          <Amenities />
+          <BookingSection />
+          <Reviews />
+        </main>
+        <SiteFooter />
+      </BookingProvider>
+    </I18nProvider>
   )
 }

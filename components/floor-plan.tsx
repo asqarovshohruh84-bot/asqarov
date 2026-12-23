@@ -3,12 +3,7 @@
 import { useState } from 'react'
 import { demoBookedTables, floors } from '@/lib/floor-data'
 import { useBooking } from './booking-context'
-
-const steps = [
-  { title: 'Stolni tanlang', text: 'Zal sxemasidan yoki ro‘yxatdan.' },
-  { title: 'Taomlarni oldindan belgilang', text: 'Menyudan sevimli taomlarni bosing.' },
-  { title: 'So‘rovni yuboring', text: 'Nusxa oling yoki qo‘ng‘iroq qiling.' },
-]
+import { useI18n } from './i18n'
 
 function pct(value: number, total: number) {
   return `${(value / total) * 100}%`
@@ -17,7 +12,34 @@ function pct(value: number, total: number) {
 export function FloorPlan() {
   const [floorId, setFloorId] = useState(floors[0].id)
   const { tableId, setTableId } = useBooking()
+  const { locale, t: translate } = useI18n()
   const floor = floors.find((f) => f.id === floorId) ?? floors[0]
+  const floorName = floorId === 'etaj-1' ? translate('floor.levelOne') : translate('floor.levelTwo')
+  const floorSummary = floorId === 'etaj-1' ? translate('floor.summaryOne') : translate('floor.summaryTwo')
+  const steps = [
+    { title: translate('floor.steps1Title'), text: translate('floor.steps1Text') },
+    { title: translate('floor.steps2Title'), text: translate('floor.steps2Text') },
+    { title: translate('floor.steps3Title'), text: translate('floor.steps3Text') },
+  ]
+  const zoneLabel = (label: string) => {
+    const labels: Record<string, Record<string, string>> = {
+      Zina: { ru: 'Лестница', en: 'Stairs' },
+      '3-etaj yo‘li': { ru: 'Проход на 3-й этаж', en: 'Path to floor 3' },
+      '2-etaj yo‘li': { ru: 'Проход на 2-й этаж', en: 'Path to floor 2' },
+      Bar: { ru: 'Бар', en: 'Bar' },
+      '555 stol': { ru: 'Стол 555', en: 'Table 555' },
+      '777 stol': { ru: 'Стол 777', en: 'Table 777' },
+      'Foto zona': { ru: 'Фотозона', en: 'Photo area' },
+      Kassa: { ru: 'Касса', en: 'Cashier' },
+      Kirish: { ru: 'Вход', en: 'Entrance' },
+      Reception: { ru: 'Ресепшен', en: 'Reception' },
+      'Pirojniy va konditer': { ru: 'Кондитерская', en: 'Pastry counter' },
+      Sahna: { ru: 'Сцена', en: 'Stage' },
+      'Ochiq maydon': { ru: 'Открытая зона', en: 'Open area' },
+      WC: { ru: 'WC', en: 'WC' },
+    }
+    return locale === 'uz' ? label : labels[label]?.[locale] ?? label
+  }
 
   const choose = (id: number) => {
     if (demoBookedTables.has(id)) return
@@ -29,15 +51,15 @@ export function FloorPlan() {
       <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 md:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="flex max-w-2xl flex-col gap-4">
-            <p className="text-xs uppercase tracking-[0.35em] text-primary">Zal sxemasi</p>
+            <p className="text-xs uppercase tracking-[0.35em] text-primary">{translate('floor.eyebrow')}</p>
             <h2 className="text-balance font-serif text-4xl font-medium leading-tight text-foreground md:text-6xl">
-              Eng yaxshi joyni <em className="text-primary">o‘zingiz tanlang.</em>
+              {translate('floor.title')} <em className="text-primary">{translate('floor.titleEmphasis')}</em>
             </h2>
             <p className="text-pretty leading-relaxed text-muted-foreground">
-              Ikki qavatli zal: 29 ta stol. Sizga yoqqan stolni sxemadan belgilang.
+              {translate('floor.description')}
             </p>
           </div>
-          <div className="flex rounded-full border border-border bg-card p-1" role="tablist" aria-label="Qavatlar">
+          <div className="flex rounded-full border border-border bg-card p-1" role="tablist" aria-label={translate('floor.levels')}>
             {floors.map((f) => (
               <button
                 key={f.id}
@@ -49,7 +71,7 @@ export function FloorPlan() {
                   f.id === floorId ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {f.name}
+                {f.id === 'etaj-1' ? translate('floor.levelOne') : translate('floor.levelTwo')}
               </button>
             ))}
           </div>
@@ -58,17 +80,17 @@ export function FloorPlan() {
         <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
           <div className="flex flex-wrap items-center gap-5 text-muted-foreground">
             <span className="flex items-center gap-2">
-              <span className="size-4 rounded border border-foreground/40 bg-secondary" aria-hidden="true" /> Bo‘sh
+              <span className="size-4 rounded border border-foreground/40 bg-secondary" aria-hidden="true" /> {translate('floor.free')}
             </span>
             <span className="flex items-center gap-2">
-              <span className="size-4 rounded bg-primary" aria-hidden="true" /> Tanlangan
+              <span className="size-4 rounded bg-primary" aria-hidden="true" /> {translate('floor.selected')}
             </span>
             <span className="flex items-center gap-2">
-              <span className="size-4 rounded border border-dashed border-muted-foreground/50 bg-background opacity-60" aria-hidden="true" /> Band
+              <span className="size-4 rounded border border-dashed border-muted-foreground/50 bg-background opacity-60" aria-hidden="true" /> {translate('floor.booked')}
             </span>
           </div>
           <p className="font-medium text-foreground">
-            {floor.name} · {floor.summary}
+            {floorName} · {floorSummary}
           </p>
         </div>
 
@@ -77,7 +99,7 @@ export function FloorPlan() {
             className="relative min-w-[720px] overflow-hidden rounded-2xl border-2 border-foreground/70 bg-background"
             style={{ aspectRatio: `${floor.width} / ${floor.height}` }}
             role="tabpanel"
-            aria-label={`${floor.name} sxemasi`}
+            aria-label={`${floorName} ${translate('floor.eyebrow').toLowerCase()}`}
           >
             {floor.zones.map((z, i) => (
               <div
@@ -92,14 +114,16 @@ export function FloorPlan() {
                   height: pct(z.h, floor.height),
                 }}
               >
-                {z.label}
+                {zoneLabel(z.label)}
               </div>
             ))}
 
             {floor.tables.map((t) => {
               const booked = demoBookedTables.has(t.id)
               const selected = tableId === t.id
-              const seatsLabel = t.seats ? `${t.seats} kishi` : 'o‘rin ?'
+              const seatsLabel = t.seats
+                ? `${t.seats} ${locale === 'en' ? 'seats' : locale === 'ru' ? 'мест' : 'kishi'}`
+                : translate('floor.seatUnknown')
               return (
                 <button
                   key={t.id}
@@ -107,7 +131,7 @@ export function FloorPlan() {
                   disabled={booked}
                   onClick={() => choose(t.id)}
                   aria-pressed={selected}
-                  aria-label={`Stol ${t.id}, ${seatsLabel}${booked ? ', band' : ''}`}
+                  aria-label={`${translate('floor.table')} ${t.id}, ${seatsLabel}${booked ? `, ${translate('floor.booked').toLowerCase()}` : ''}`}
                   className={`absolute flex flex-col items-center justify-center gap-0.5 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     t.round ? 'rounded-full' : 'rounded-lg'
                   } ${
@@ -133,7 +157,7 @@ export function FloorPlan() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <p className="text-sm font-semibold text-foreground">Ro‘yxatdan tanlash</p>
+          <p className="text-sm font-semibold text-foreground">{translate('floor.selectFromList')}</p>
           <ul className="flex flex-wrap gap-2">
             {floor.tables
               .slice()
@@ -156,14 +180,16 @@ export function FloorPlan() {
                             : 'border-border text-foreground hover:border-primary'
                       }`}
                     >
-                      №{t.id} · {t.seats ? `${t.seats} kishi` : 'o‘rin ?'}
+                      №{t.id} · {t.seats
+                        ? `${t.seats} ${locale === 'en' ? 'seats' : locale === 'ru' ? 'мест' : 'kishi'}`
+                        : translate('floor.seatUnknown')}
                     </button>
                   </li>
                 )
               })}
           </ul>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Namoyish rejimi: stol bandligi namunaviy. Haqiqiy mavjudlikni restoran bilan tasdiqlang.
+            {translate('floor.demo')}
           </p>
         </div>
 

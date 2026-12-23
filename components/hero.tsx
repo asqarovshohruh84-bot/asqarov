@@ -1,20 +1,24 @@
+'use client'
+
 import Image from 'next/image'
 import { Clock, MapPin, Star, UtensilsCrossed, Users } from 'lucide-react'
-
-const highlights = [
-  { icon: Users, title: 'Oila uchun mukammal', text: 'Yaqinlaringiz bilan, xuddi uydagidek' },
-  { icon: UtensilsCrossed, title: 'Milliy va zamonaviy taomlar', text: '17 bo‘lim, 149 xil taom va ichimlik' },
-  { icon: Clock, title: 'Har kuni ochiq', text: '10:00 dan 00:00 gacha' },
-  { icon: MapPin, title: 'Qo‘qon, Zilol mahalla', text: 'Shahringizdagi sevimli maskan' },
-]
+import { useI18n } from './i18n'
 
 export function Hero() {
+  const { t } = useI18n()
+  const highlights = [
+    { icon: Users, title: t('hero.familyTitle'), text: t('hero.familyText') },
+    { icon: UtensilsCrossed, title: t('hero.foodTitle'), text: t('hero.foodText') },
+    { icon: Clock, title: t('hero.hoursTitle'), text: t('hero.hoursText') },
+    { icon: MapPin, title: t('hero.locationTitle'), text: t('hero.locationText') },
+  ]
+
   return (
     <section id="top" className="relative overflow-hidden">
       <div className="absolute inset-0">
         <Image
           src="/dilargo-exterior.png"
-          alt="Di Largo restoranining tashqi ko‘rinishi"
+          alt={t('hero.imageAlt')}
           fill
           priority
           sizes="100vw"
@@ -26,25 +30,25 @@ export function Hero() {
 
       <div className="relative mx-auto flex min-h-[86vh] max-w-7xl flex-col justify-end gap-12 px-4 pb-12 pt-28 md:px-8 md:pb-16">
         <div className="flex max-w-3xl flex-col gap-6">
-          <p className="text-xs uppercase tracking-[0.35em] text-primary">Har kuni 10:00 — 00:00 · Qo‘qon</p>
+          <p className="text-xs uppercase tracking-[0.35em] text-primary">{t('hero.eyebrow')}</p>
           <h1 className="text-balance font-serif text-5xl font-medium leading-[1.05] text-foreground md:text-7xl">
-            Yaxshi taom. Samimiy muhit. <em className="text-primary">Unutilmas lahzalar.</em>
+            {t('hero.title')} <em className="text-primary">{t('hero.titleEmphasis')}</em>
           </h1>
           <p className="max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
-            Oila va do‘stlar bilan bir dasturxon atrofida. Di Largoda har bir uchrashuv o‘zgacha.
+            {t('hero.description')}
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <a
               href="#zal"
               className="rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
-              Stol tanlash
+              {t('hero.chooseTable')}
             </a>
             <a
               href="#menyu"
               className="rounded-full border border-foreground/30 px-7 py-3.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
             >
-              Menyuni ko‘rish
+              {t('hero.seeMenu')}
             </a>
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <span className="flex text-primary" aria-hidden="true">
@@ -52,7 +56,7 @@ export function Hero() {
                   <Star key={i} className="size-4 fill-current" />
                 ))}
               </span>
-              <strong className="text-foreground">5.0</strong> · 653 ta mehmon bahosi
+              <strong className="text-foreground">5.0</strong> · {t('hero.rating')}
             </p>
           </div>
         </div>

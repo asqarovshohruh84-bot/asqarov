@@ -5,6 +5,7 @@ import { Copy, Minus, Phone, Plus, Trash2 } from 'lucide-react'
 import { menu } from '@/lib/menu-data'
 import { findTable, floors } from '@/lib/floor-data'
 import { formatPrice, useBooking } from './booking-context'
+import { useI18n } from './i18n'
 
 const allItems = new Map(menu.flatMap((c) => c.items.map((i) => [i.id, i] as const)))
 const times = Array.from({ length: 27 }, (_, i) => {
@@ -16,6 +17,7 @@ const inputClass =
 
 export function BookingSection() {
   const { tableId, setTableId, dishes, changeQty, clearDishes } = useBooking()
+  const { locale, t } = useI18n()
   const [date, setDate] = useState('')
   const [time, setTime] = useState('19:00')
   const [guests, setGuests] = useState(2)
@@ -39,29 +41,31 @@ export function BookingSection() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim() || phone.replace(/\D/g, '').length < 9 || !date) {
-      setError('Ism, telefon va sanani kiriting.')
+      setError(t('booking.error'))
       setRequest('')
       return
     }
     setError('')
     const lines = [
-      'Di Largo — joy band qilish so‘rovi',
-      `Ism: ${name.trim()}`,
-      `Telefon: ${phone.trim()}`,
-      `Sana: ${date}, ${time}`,
-      `Mehmonlar: ${guests} kishi`,
-      `Stol: ${
+      t('booking.requestTitle'),
+      `${t('booking.requestName')}: ${name.trim()}`,
+      `${t('booking.requestPhone')}: ${phone.trim()}`,
+      `${t('booking.requestDate')}: ${date}, ${time}`,
+      `${t('booking.requestGuests')}: ${guests} ${t('booking.guest')}`,
+      `${t('booking.requestTable')}: ${
         tableInfo
-          ? `№${tableInfo.table.id} (${tableInfo.floor.name}${tableInfo.table.seats ? `, ${tableInfo.table.seats} kishilik` : ''})`
-          : 'restoran tanlovi bo‘yicha'
+          ? `№${tableInfo.table.id} (${tableInfo.floor.id === 'etaj-1' ? t('floor.levelOne') : t('floor.levelTwo')}${tableInfo.table.seats ? `, ${tableInfo.table.seats} ${t('booking.seatCount')}` : ''})`
+          : t('booking.restaurantChoice')
       }`,
     ]
     if (selected.length) {
-      lines.push('Oldindan tanlangan taomlar:')
-      selected.forEach((d) => lines.push(`  • ${d.item.name} × ${d.qty} — ${formatPrice(d.item.price * d.qty)} so‘m`))
-      lines.push(`Taxminiy jami: ${formatPrice(total)} so‘m`)
+      lines.push(`${t('booking.requestDishes')}:`)
+      selected.forEach((d) =>
+        lines.push(`  • ${d.item.name} × ${d.qty} — ${formatPrice(d.item.price * d.qty)} ${t('booking.currency')}`),
+      )
+      lines.push(`${t('booking.requestTotal')}: ${formatPrice(total)} ${t('booking.currency')}`)
     }
-    if (note.trim()) lines.push(`Izoh: ${note.trim()}`)
+    if (note.trim()) lines.push(`${t('booking.requestNote')}: ${note.trim()}`)
     setRequest(lines.join('\n'))
     setCopied(false)
   }
@@ -79,33 +83,32 @@ export function BookingSection() {
     <section id="bron" className="scroll-mt-16 border-y border-border bg-card/40 py-20 md:py-28">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 md:px-8 lg:grid-cols-[1fr_1.1fr]">
         <div className="flex flex-col gap-6">
-          <p className="text-xs uppercase tracking-[0.35em] text-primary">Yaxshi kunlar shu yerdan boshlanadi</p>
+          <p className="text-xs uppercase tracking-[0.35em] text-primary">{t('booking.eyebrow')}</p>
           <h2 className="text-balance font-serif text-4xl font-medium leading-tight text-foreground md:text-6xl">
-            Dasturxonimizda <em className="text-primary">joyingiz bor.</em>
+            {t('booking.title')} <em className="text-primary">{t('booking.titleEmphasis')}</em>
           </h2>
           <p className="text-pretty leading-relaxed text-muted-foreground">
-            Stolni zal sxemasidan tanlang, ismingizni yozing va so‘rovni tayyorlang. Keyin uni nusxalab yuboring yoki
-            to‘g‘ridan-to‘g‘ri qo‘ng‘iroq qiling.
+            {t('booking.description')}
           </p>
 
           <div className="flex flex-col gap-4 rounded-2xl border border-border bg-background p-5">
             <div className="flex items-center justify-between gap-4">
-              <p className="text-sm font-semibold text-foreground">Tanlangan taomlar</p>
+              <p className="text-sm font-semibold text-foreground">{t('booking.selected')}</p>
               {selected.length > 0 && (
                 <button
                   type="button"
                   onClick={clearDishes}
                   className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
                 >
-                  <Trash2 className="size-3.5" aria-hidden="true" /> Tozalash
+                  <Trash2 className="size-3.5" aria-hidden="true" /> {t('booking.clear')}
                 </button>
               )}
             </div>
             {selected.length === 0 ? (
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Hali taom tanlanmagan.{' '}
+                {t('booking.none')}{' '}
                 <a href="#menyu" className="text-primary underline-offset-4 hover:underline">
-                  Menyudan tanlang
+                  {t('booking.fromMenu')}
                 </a>
                 .
               </p>
@@ -115,13 +118,13 @@ export function BookingSection() {
                   <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
                     <div className="flex flex-col">
                       <span className="text-sm text-foreground">{item.name}</span>
-                      <span className="text-xs text-muted-foreground">{formatPrice(item.price * qty)} so‘m</span>
+                      <span className="text-xs text-muted-foreground">{formatPrice(item.price * qty)} {t('booking.currency')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => changeQty(item.id, -1)}
-                        aria-label={`${item.name} sonini kamaytirish`}
+                        aria-label={`${item.name} — ${locale === 'en' ? 'decrease quantity' : locale === 'ru' ? 'уменьшить количество' : 'sonini kamaytirish'}`}
                         className="flex size-8 items-center justify-center rounded-full border border-border text-foreground hover:border-primary"
                       >
                         <Minus className="size-3.5" />
@@ -132,7 +135,7 @@ export function BookingSection() {
                       <button
                         type="button"
                         onClick={() => changeQty(item.id, 1)}
-                        aria-label={`${item.name} sonini oshirish`}
+                        aria-label={`${item.name} — ${locale === 'en' ? 'increase quantity' : locale === 'ru' ? 'увеличить количество' : 'sonini oshirish'}`}
                         className="flex size-8 items-center justify-center rounded-full border border-border text-foreground hover:border-primary"
                       >
                         <Plus className="size-3.5" />
@@ -144,8 +147,8 @@ export function BookingSection() {
             )}
             {selected.length > 0 && (
               <p className="flex justify-between border-t border-border pt-3 text-sm">
-                <span className="text-muted-foreground">Taxminiy jami</span>
-                <strong className="text-primary">{formatPrice(total)} so‘m</strong>
+                <span className="text-muted-foreground">{t('booking.total')}</span>
+                <strong className="text-primary">{formatPrice(total)} {t('booking.currency')}</strong>
               </p>
             )}
           </div>
@@ -154,11 +157,11 @@ export function BookingSection() {
         <form onSubmit={submit} className="flex flex-col gap-5 rounded-2xl border border-border bg-background p-6 md:p-8" noValidate>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-              Sana
+              {t('booking.date')}
               <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
             </label>
             <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-              Vaqt
+              {t('booking.time')}
               <select value={time} onChange={(e) => setTime(e.target.value)} className={inputClass}>
                 {times.map((t) => (
                   <option key={t}>{t}</option>
@@ -166,11 +169,11 @@ export function BookingSection() {
               </select>
             </label>
             <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-              Mehmonlar
+              {t('booking.guests')}
               <select value={guests} onChange={(e) => setGuests(Number(e.target.value))} className={inputClass}>
                 {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>
-                    {n} kishi
+                    {n} {t('booking.guest')}
                   </option>
                 ))}
               </select>
@@ -178,21 +181,21 @@ export function BookingSection() {
           </div>
 
           <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-            Stol
+            {t('booking.table')}
             <select
               value={tableId ?? ''}
               onChange={(e) => setTableId(e.target.value ? Number(e.target.value) : null)}
               className={inputClass}
             >
-              <option value="">Restoran tanlovi bo‘yicha</option>
+              <option value="">{t('booking.restaurantChoice')}</option>
               {floors.map((f) => (
-                <optgroup key={f.id} label={f.name}>
+                <optgroup key={f.id} label={f.id === 'etaj-1' ? t('floor.levelOne') : t('floor.levelTwo')}>
                   {f.tables
                     .slice()
                     .sort((a, b) => a.id - b.id)
-                    .map((t) => (
-                      <option key={t.id} value={t.id}>
-                        №{t.id} — {t.seats ? `${t.seats} kishilik` : 'o‘rin aniqlanmagan'}
+                    .map((table) => (
+                      <option key={table.id} value={table.id}>
+                        №{table.id} — {table.seats ? `${table.seats} ${t('booking.seatCount')}` : t('booking.seatUnknown')}
                       </option>
                     ))}
                 </optgroup>
@@ -202,19 +205,19 @@ export function BookingSection() {
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-              Ismingiz
+              {t('booking.name')}
               <input
                 required
                 maxLength={60}
                 autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ismingiz"
+                placeholder={t('booking.name')}
                 className={inputClass}
               />
             </label>
             <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-              Telefon raqamingiz
+              {t('booking.phone')}
               <input
                 required
                 type="tel"
@@ -229,13 +232,13 @@ export function BookingSection() {
           </div>
 
           <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-            Izoh (ixtiyoriy)
+            {t('booking.note')}
             <textarea
               maxLength={300}
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Masalan: tug‘ilgan kun, bolalar uchun stul..."
+              placeholder={t('booking.notePlaceholder')}
               className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
             />
           </label>
@@ -250,12 +253,12 @@ export function BookingSection() {
             type="submit"
             className="h-12 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
-            So‘rovni tayyorlash
+            {t('booking.submit')}
           </button>
 
           {request && (
             <div className="flex flex-col gap-4 rounded-xl border border-primary/50 bg-card p-5" aria-live="polite">
-              <p className="font-serif text-2xl text-foreground">So‘rov tayyor.</p>
+              <p className="font-serif text-2xl text-foreground">{t('booking.requestReady')}</p>
               <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-muted-foreground">{request}</pre>
               <div className="flex flex-wrap gap-3">
                 <button
@@ -264,13 +267,13 @@ export function BookingSection() {
                   className="flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:border-primary"
                 >
                   <Copy className="size-4" aria-hidden="true" />
-                  {copied ? 'Nusxa olindi' : 'Nusxa olish'}
+                  {copied ? t('booking.copied') : t('booking.copy')}
                 </button>
                 <a
                   href="tel:+998945571170"
                   className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
                 >
-                  <Phone className="size-4" aria-hidden="true" /> Qo‘ng‘iroq qilish
+                  <Phone className="size-4" aria-hidden="true" /> {t('booking.call')}
                 </a>
               </div>
             </div>
