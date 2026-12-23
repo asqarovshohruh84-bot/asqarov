@@ -55,3 +55,12 @@ export function useBooking() {
 export function formatPrice(value: number) {
   return value.toLocaleString('ru-RU').replace(/,/g, ' ')
 }
+
+export function calculateServiceFee(subtotal: number) {
+  const serviceFee = Math.round(subtotal * 0.1)
+  return {
+    subtotal,
+    serviceFee,
+    grandTotal: subtotal + serviceFee,
+  }
+}

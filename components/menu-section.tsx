@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useMemo, useState } from 'react'
 import { Check, Plus, Search, X } from 'lucide-react'
 import { menu } from '@/lib/menu-data'
-import { formatPrice, useBooking } from './booking-context'
+import { calculateServiceFee, formatPrice, useBooking } from './booking-context'
 import { useI18n } from './i18n'
 
 const englishCategories: Record<string, string> = {
@@ -34,6 +34,10 @@ export function MenuSection() {
   const { dishes, toggleDish } = useBooking()
 
   const selectedCount = Object.values(dishes).reduce((a, b) => a + b, 0)
+  const selectedSubtotal = menu
+    .flatMap((category) => category.items)
+    .reduce((sum, item) => sum + item.price * (dishes[item.id] ?? 0), 0)
+  const { subtotal, serviceFee, grandTotal } = calculateServiceFee(selectedSubtotal)
   const trimmed = query.trim().toLowerCase()
 
   const visible = useMemo(() => {
@@ -214,14 +218,23 @@ export function MenuSection() {
 
         <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground sm:flex-row sm:items-center">
           <p>{t('menu.priceNote')}</p>
-          <p className="flex items-center gap-4">
-            {t('menu.selectedDishes')} <strong className="text-foreground">{selectedCount}</strong>
+          <div className="flex flex-col items-end gap-1">
+            <p className="flex items-center gap-4">
+              {t('menu.selectedDishes')} <strong className="text-foreground">{selectedCount}</strong>
+              {selectedCount > 0 && (
+                <a href="#bron" className="font-semibold text-primary underline-offset-4 hover:underline">
+                  {t('menu.goBooking')}
+                </a>
+              )}
+            </p>
             {selectedCount > 0 && (
-              <a href="#bron" className="font-semibold text-primary underline-offset-4 hover:underline">
-                {t('menu.goBooking')}
-              </a>
+              <div className="min-w-64 text-right">
+                <p>{t('booking.subtotal')}: <strong className="text-foreground">{formatPrice(subtotal)} {t('menu.currency')}</strong></p>
+                <p>{t('booking.serviceFee')}: <strong className="text-foreground">{formatPrice(serviceFee)} {t('menu.currency')}</strong></p>
+                <p className="mt-1 font-semibold">{t('booking.grandTotal')}: <strong className="text-primary">{formatPrice(grandTotal)} {t('menu.currency')}</strong></p>
+              </div>
             )}
-          </p>
+          </div>
         </div>
       </div>
     </section>

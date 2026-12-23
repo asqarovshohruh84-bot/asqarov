@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { Copy, Minus, Phone, Plus, Trash2 } from 'lucide-react'
 import { menu } from '@/lib/menu-data'
 import { findTable, floors } from '@/lib/floor-data'
-import { formatPrice, useBooking } from './booking-context'
+import { calculateServiceFee, formatPrice, useBooking } from './booking-context'
 import { useI18n } from './i18n'
 
 const allItems = new Map(menu.flatMap((c) => c.items.map((i) => [i.id, i] as const)))
@@ -36,6 +36,7 @@ export function BookingSection() {
     [dishes],
   )
   const total = selected.reduce((sum, d) => sum + d.item.price * d.qty, 0)
+  const { subtotal, serviceFee, grandTotal } = calculateServiceFee(total)
   const tableInfo = tableId ? findTable(tableId) : null
 
   const submit = (e: React.FormEvent) => {
@@ -63,7 +64,9 @@ export function BookingSection() {
       selected.forEach((d) =>
         lines.push(`  • ${d.item.name} × ${d.qty} — ${formatPrice(d.item.price * d.qty)} ${t('booking.currency')}`),
       )
-      lines.push(`${t('booking.requestTotal')}: ${formatPrice(total)} ${t('booking.currency')}`)
+      lines.push(`${t('booking.requestSubtotal')}: ${formatPrice(subtotal)} ${t('booking.currency')}`)
+      lines.push(`${t('booking.requestServiceFee')}: ${formatPrice(serviceFee)} ${t('booking.currency')}`)
+      lines.push(`${t('booking.requestGrandTotal')}: ${formatPrice(grandTotal)} ${t('booking.currency')}`)
     }
     if (note.trim()) lines.push(`${t('booking.requestNote')}: ${note.trim()}`)
     setRequest(lines.join('\n'))
@@ -146,10 +149,20 @@ export function BookingSection() {
               </ul>
             )}
             {selected.length > 0 && (
-              <p className="flex justify-between border-t border-border pt-3 text-sm">
-                <span className="text-muted-foreground">{t('booking.total')}</span>
-                <strong className="text-primary">{formatPrice(total)} {t('booking.currency')}</strong>
-              </p>
+              <div className="flex flex-col gap-2 border-t border-border pt-3 text-sm">
+                <p className="flex justify-between">
+                  <span className="text-muted-foreground">{t('booking.subtotal')}</span>
+                  <strong className="text-foreground">{formatPrice(subtotal)} {t('booking.currency')}</strong>
+                </p>
+                <p className="flex justify-between">
+                  <span className="text-muted-foreground">{t('booking.serviceFee')}</span>
+                  <strong className="text-foreground">{formatPrice(serviceFee)} {t('booking.currency')}</strong>
+                </p>
+                <p className="flex justify-between border-t border-border pt-2">
+                  <span className="font-semibold text-foreground">{t('booking.grandTotal')}</span>
+                  <strong className="text-primary">{formatPrice(grandTotal)} {t('booking.currency')}</strong>
+                </p>
+              </div>
             )}
           </div>
         </div>
