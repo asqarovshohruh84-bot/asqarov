@@ -1,12 +1,6 @@
 import Image from 'next/image'
 import { Clock, MapPin, Star, UtensilsCrossed, Users } from 'lucide-react'
 
-const heroDishes = [
-  { src: '/menu/gosht-assorti-4-kishilik.jpg', alt: 'Go‘sht assorti' },
-  { src: '/menu/qoy-goshti-shashlik-140-g.jpg', alt: 'Qo‘y go‘shti shashlik' },
-  { src: '/menu/olot-somsa.jpg', alt: 'Olot somsasi' },
-]
-
 const highlights = [
   { icon: Users, title: 'Oila uchun mukammal', text: 'Yaqinlaringiz bilan, xuddi uydagidek' },
   { icon: UtensilsCrossed, title: 'Milliy va zamonaviy taomlar', text: '17 bo‘lim, 149 xil taom va ichimlik' },
@@ -19,20 +13,13 @@ export function Hero() {
     <section id="top" className="relative overflow-hidden">
       <div className="absolute inset-0">
         <Image
-          src={heroDishes[0].src}
-          alt={heroDishes[0].alt}
+          src="/dilargo-exterior.png"
+          alt="Di Largo restoranining tashqi ko‘rinishi"
           fill
           priority
           sizes="100vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 grid grid-cols-3">
-          {heroDishes.slice(1).map((dish) => (
-            <div key={dish.src} className="relative">
-              <Image src={dish.src} alt="" fill sizes="33vw" className="object-cover" />
-            </div>
-          ))}
-        </div>
         <div className="absolute inset-0 bg-background/65" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background to-transparent" />
       </div>
